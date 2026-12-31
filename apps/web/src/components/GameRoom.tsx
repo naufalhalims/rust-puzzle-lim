@@ -481,7 +481,7 @@ export const GameRoom: React.FC<GameRoomProps> = ({
           </button>
 
           <span
-            title={`Status SSE: ${connStatus}`}
+            title={connStatus === "connected" ? "Terhubung" : "Menyambung ulang..."}
             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
               connStatus === "connected"
                 ? "bg-emerald-500/15 text-emerald-300"
@@ -494,7 +494,7 @@ export const GameRoom: React.FC<GameRoomProps> = ({
               <WifiOff className="h-3 w-3 animate-pulse" />
             )}
             <span className="hidden md:inline">
-              {connStatus === "connected" ? "SSE Live" : "Sync..."}
+              {connStatus === "connected" ? "Online" : "Menyambung..."}
             </span>
           </span>
         </div>
@@ -611,7 +611,7 @@ export const GameRoom: React.FC<GameRoomProps> = ({
         {imageLoading && (
           <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs">
             <div className="rounded-2xl border border-slate-700 bg-slate-900 px-5 py-3.5 text-sm font-semibold text-slate-200 shadow-2xl">
-              Memotong kepingan jigsaw klasik...
+              Menyiapkan puzzle...
             </div>
           </div>
         )}
@@ -621,10 +621,7 @@ export const GameRoom: React.FC<GameRoomProps> = ({
           <div className="animate-pop-in absolute top-2 right-3 z-40 w-64 rounded-2xl border border-slate-700/90 bg-slate-900/95 p-3 shadow-2xl backdrop-blur-xl">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                Pemain di Room ({room.players.length})
-              </span>
-              <span className="font-mono text-[11px] text-slate-500">
-                v{room.version}
+                Pemain ({room.players.length})
               </span>
             </div>
             <div className="max-h-60 space-y-1.5 overflow-y-auto">

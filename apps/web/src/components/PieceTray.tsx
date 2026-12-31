@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Shuffle, Filter, ChevronDown, ChevronUp, Lock, Sparkles } from "lucide-react";
+import { Shuffle, ChevronDown, ChevronUp, Lock } from "lucide-react";
 import type { PieceState, PlayerPublic } from "@mabar-puzzle/core";
 import type { SpriteCacheBundle } from "../lib/spriteCache";
 
@@ -25,7 +25,6 @@ export const PieceTray: React.FC<PieceTrayProps> = ({
   onSpawnToBoard,
   trayDropHighlight,
 }) => {
-  const [filterMode, setFilterMode] = useState<"all" | "edge">("all");
   const [localShuffleSeed, setLocalShuffleSeed] = useState<number>(0);
   const [mobileCollapsed, setMobileCollapsed] = useState<boolean>(false);
 
@@ -37,8 +36,7 @@ export const PieceTray: React.FC<PieceTrayProps> = ({
 
   const trayPieces = useMemo(() => {
     const list = pieces.filter((p) => p.zone === "tray");
-    const filtered = filterMode === "edge" ? list.filter((p) => p.is_edge) : list;
-    return [...filtered].sort((a, b) => {
+    return [...list].sort((a, b) => {
       if (localShuffleSeed === 0) {
         return a.tray_order - b.tray_order;
       }
@@ -46,16 +44,9 @@ export const PieceTray: React.FC<PieceTrayProps> = ({
       const hb = ((b.id + 1) * 2654435761 ^ (localShuffleSeed * 40503)) >>> 0;
       return ha - hb;
     });
-  }, [pieces, filterMode, localShuffleSeed]);
+  }, [pieces, localShuffleSeed]);
 
-  const totalTray = useMemo(
-    () => pieces.filter((p) => p.zone === "tray").length,
-    [pieces]
-  );
-  const totalEdge = useMemo(
-    () => pieces.filter((p) => p.zone === "tray" && p.is_edge).length,
-    [pieces]
-  );
+  const totalTray = trayPieces.length;
 
   return (
     <aside
@@ -69,52 +60,27 @@ export const PieceTray: React.FC<PieceTrayProps> = ({
       {/* Tray Header */}
       <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 px-3 py-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="inline-flex h-6 items-center rounded-md bg-emerald-500/15 px-2 text-xs font-bold text-emerald-300">
-            Sisi Acak
-          </span>
-          <span className="text-xs font-medium text-slate-400">
-            {totalTray} tersisa
+          <span className="text-xs font-bold text-slate-200">Kepingan</span>
+          <span className="rounded-md bg-slate-800 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-300">
+            {totalTray}
           </span>
         </div>
 
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => setFilterMode("all")}
-            className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
-              filterMode === "all"
-                ? "bg-slate-700 text-white"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            Semua
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterMode("edge")}
-            title="Tampilkan kepingan tepi & sudut saja"
-            className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
-              filterMode === "edge"
-                ? "bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/40"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <Filter className="h-3 w-3" />
-            Tepi ({totalEdge})
-          </button>
-          <button
-            type="button"
             onClick={() => setLocalShuffleSeed((s) => s + 1)}
-            title="Acak ulang tampilan tray lokal"
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+            title="Acak urutan kepingan"
+            className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 transition hover:bg-slate-800 hover:text-white"
           >
             <Shuffle className="h-3.5 w-3.5" />
+            <span>Acak</span>
           </button>
           <button
             type="button"
             onClick={() => setMobileCollapsed((v) => !v)}
             className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
-            title={mobileCollapsed ? "Buka Sisi Acak" : "Perkecil Sisi Acak"}
+            title={mobileCollapsed ? "Buka daftar kepingan" : "Perkecil daftar kepingan"}
           >
             {mobileCollapsed ? (
               <ChevronUp className="h-4 w-4" />
@@ -125,22 +91,12 @@ export const PieceTray: React.FC<PieceTrayProps> = ({
         </div>
       </div>
 
-      {/* Helper tip */}
-      {!mobileCollapsed && (
-        <div className="hidden items-center justify-between bg-slate-950/50 px-3 py-1.5 text-[11px] text-slate-400 lg:flex">
-          <span>Seret ke papan atau klik untuk taruh cepat</span>
-          <Sparkles className="h-3 w-3 text-emerald-400/70" />
-        </div>
-      )}
-
       {/* Piece List: Horizontal strip on Mobile, 2-col grid on Desktop */}
       {!mobileCollapsed && (
         <div className="tray-scroll flex gap-2.5 overflow-x-auto px-3 py-2.5 lg:grid lg:flex-1 lg:grid-cols-2 lg:content-start lg:gap-2.5 lg:overflow-x-hidden lg:overflow-y-auto lg:p-3">
           {trayPieces.length === 0 ? (
             <div className="flex w-full items-center justify-center py-4 text-center text-xs text-slate-500 lg:col-span-2 lg:py-10">
-              {totalTray === 0
-                ? "Semua kepingan sudah pindah ke papan! 🎉"
-                : "Tidak ada kepingan tepi tersisa di tray."}
+              Semua kepingan sudah di papan! 🎉
             </div>
           ) : (
             trayPieces.map((piece) => {
@@ -194,13 +150,6 @@ export const PieceTray: React.FC<PieceTrayProps> = ({
                     />
                   ) : (
                     <div className="h-12 w-12 animate-pulse rounded-lg bg-slate-800" />
-                  )}
-
-                  {/* Edge badge */}
-                  {piece.is_edge && !locker && (
-                    <span className="pointer-events-none absolute top-1 left-1 rounded bg-amber-500/20 px-1 py-0.5 text-[9px] font-bold text-amber-300">
-                      TEPI
-                    </span>
                   )}
 
                   {/* Realtime Lock Badge */}

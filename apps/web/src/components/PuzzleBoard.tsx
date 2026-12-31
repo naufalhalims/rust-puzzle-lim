@@ -975,17 +975,14 @@ export const PuzzleBoard = forwardRef<PuzzleBoardHandle, PuzzleBoardProps>(
           }`}
         />
 
-        {/* Top-left Mode Badge / Hint */}
-        <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
-          <span className="rounded-lg border border-slate-700/70 bg-slate-900/85 px-2.5 py-1 text-[11px] font-semibold text-slate-300 backdrop-blur-md">
-            Papan Pasang · {room.settings.cols}×{room.settings.rows}
-          </span>
-          {pingMode && (
+        {/* Ping Mode Hint */}
+        {pingMode && (
+          <div className="pointer-events-none absolute top-3 left-3">
             <span className="animate-pulse rounded-lg border border-amber-400/60 bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold text-amber-200 backdrop-blur-md">
-              Tap titik papan untuk Ping teman!
+              Ketuk papan untuk tandai lokasi
             </span>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Top-Right Visual Aid Controls */}
         <div className="absolute top-3 right-3 flex items-center gap-1.5">
@@ -1002,7 +999,7 @@ export const PuzzleBoard = forwardRef<PuzzleBoardHandle, PuzzleBoardProps>(
             >
               <Eye className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">
-                Bayangan {["0%", "18%", "36%"][ghostLevel]}
+                {["0%", "18%", "36%"][ghostLevel]}
               </span>
             </button>
           )}
@@ -1031,7 +1028,7 @@ export const PuzzleBoard = forwardRef<PuzzleBoardHandle, PuzzleBoardProps>(
             }`}
           >
             <ImageIcon className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Intip</span>
+            <span className="hidden sm:inline">Gambar</span>
           </button>
         </div>
 

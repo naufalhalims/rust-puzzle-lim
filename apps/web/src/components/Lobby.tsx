@@ -49,7 +49,7 @@ const GRID_OPTIONS = [
     rows: 4,
     pieces: 24,
     badge: "HP & Berdua",
-    tip: "Rekomendasi terbaik untuk 2–3 pemain atau main santai di HP & laptop (~3–6 mnt). Tepi & karakter cepat dikenali!",
+    tip: "Rekomendasi terbaik untuk 2–3 pemain di HP & laptop (~3–6 mnt).",
   },
   {
     label: "Seru",
@@ -57,7 +57,7 @@ const GRID_OPTIONS = [
     rows: 6,
     pieces: 48,
     badge: "Mabar Ideal",
-    tip: "Sweet spot untuk mabar 3–5 pemain (~7–12 mnt). Detail orang & hewan pas menantang tanpa bikin pusing!",
+    tip: "Pas untuk mabar 3–5 pemain (~7–12 mnt). Seru & menantang!",
   },
   {
     label: "Ramai",
@@ -65,7 +65,7 @@ const GRID_OPTIONS = [
     rows: 8,
     pieces: 80,
     badge: null as string | null,
-    tip: "Cocok untuk mabar 4–8 pemain di laptop atau tablet (~12–20 mnt). Gunakan filter Tepi dulu!",
+    tip: "Cocok untuk mabar 4–8 pemain di laptop atau tablet (~12–20 mnt).",
   },
   {
     label: "Epik",
@@ -73,7 +73,7 @@ const GRID_OPTIONS = [
     rows: 10,
     pieces: 120,
     badge: null as string | null,
-    tip: "Mode maraton untuk 6+ pemain atau layar laptop lebar (~20–35 mnt). Seru untuk bagi tugas per sudut!",
+    tip: "Mode maraton untuk 6+ pemain di layar lebar (~20–35 mnt).",
   },
 ];
 
@@ -189,15 +189,19 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode, onEnteredRoom }) 
       <div className="mx-auto max-w-4xl">
         {/* Hero Header */}
         <header className="mb-6 flex flex-col items-center text-center sm:mb-8">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
-            <Puzzle className="h-3.5 w-3.5" />
-            <span>Rust + SSE Realtime · Jigsaw Klasik Interlocking</span>
+          <div className="mb-2 flex items-center justify-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
+              <Puzzle className="h-5 w-5" />
+            </span>
+            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              Mabar{" "}
+              <span className="bg-gradient-to-r from-emerald-400 to-sky-400 bg-clip-text text-transparent">
+                Puzzle
+              </span>
+            </h1>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            Mabar <span className="bg-gradient-to-r from-emerald-400 to-sky-400 bg-clip-text text-transparent">Puzzle</span>
-          </h1>
-          <p className="mt-2 max-w-xl text-sm text-slate-400 sm:text-base">
-            Unggah foto apa saja, bagikan kode room, lalu susun kepingan jigsaw bareng teman secara realtime di laptop maupun HP.
+          <p className="max-w-md text-sm text-slate-400">
+            Unggah foto atau pilih ilustrasi, bagikan kode room, lalu susun puzzle bareng teman.
           </p>
         </header>
 
@@ -325,7 +329,7 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode, onEnteredRoom }) 
                             Tap pilih foto atau seret ke sini
                           </p>
                           <p className="mt-1 text-xs text-slate-500">
-                            JPG, PNG, WebP · Maks 12 MB (otomatis dioptimasi Rust)
+                            JPG, PNG, WebP · Maks 12 MB
                           </p>
                         </>
                       )}
@@ -335,7 +339,7 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode, onEnteredRoom }) 
                   {/* Built-in Presets */}
                   <div>
                     <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      Atau Pilih Ilustrasi Animasi Siap Main
+                      Atau Pilih Ilustrasi
                     </label>
                     <div className="grid grid-cols-1 gap-2.5">
                       {presets.map((p) => {
@@ -384,7 +388,7 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode, onEnteredRoom }) 
                   <div>
                     <label className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
                       <Grid3X3 className="h-3.5 w-3.5 text-emerald-400" />
-                      Jumlah Kepingan Jigsaw Klasik
+                      Jumlah Kepingan
                     </label>
                     <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                       {GRID_OPTIONS.map((opt, idx) => (
@@ -422,7 +426,7 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode, onEnteredRoom }) 
                     <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-800 bg-slate-900/60 px-3.5 py-2.5">
                       <span className="flex items-center gap-2 text-sm text-slate-200">
                         <RotateCw className="h-4 w-4 text-amber-400" />
-                        Acak Rotasi 90° (Hardcore)
+                        Putar Kepingan 90°
                       </span>
                       <input
                         type="checkbox"
@@ -511,22 +515,6 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode, onEnteredRoom }) 
               </form>
             )}
           </div>
-        </div>
-
-        {/* Footer Feature Pills */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
-          <span className="rounded-full border border-slate-800 bg-slate-900/60 px-3 py-1">
-            ⚡ Update SSE Realtime
-          </span>
-          <span className="rounded-full border border-slate-800 bg-slate-900/60 px-3 py-1">
-            🔍 Zoom 25%–400% & Geser
-          </span>
-          <span className="rounded-full border border-slate-800 bg-slate-900/60 px-3 py-1">
-            📱 Pinch-to-Zoom & Tap-to-Spawn di HP
-          </span>
-          <span className="rounded-full border border-slate-800 bg-slate-900/60 px-3 py-1">
-            🔒 Soft-Lock Anti Rebutan
-          </span>
         </div>
       </div>
     </div>
