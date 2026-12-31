@@ -13,6 +13,7 @@ import {
   Crown,
   Clock,
   Flame,
+  HelpCircle,
 } from "lucide-react";
 import {
   applyRoomEvent,
@@ -37,6 +38,7 @@ import {
 } from "./PuzzleBoard";
 import { PodiumModal } from "./PodiumModal";
 import { HostModal } from "./HostModal";
+import { HowToPlayModal } from "./HowToPlayModal";
 
 interface GameRoomProps {
   session: SessionIdentity;
@@ -72,6 +74,7 @@ export const GameRoom: React.FC<GameRoomProps> = ({
   const [muted, setMuted] = useState(false);
   const [showPlayers, setShowPlayers] = useState(false);
   const [showHostModal, setShowHostModal] = useState(false);
+  const [showRules, setShowRules] = useState(false);
   const [showPodium, setShowPodium] = useState(
     initialState.phase === "completed"
   );
@@ -546,6 +549,15 @@ export const GameRoom: React.FC<GameRoomProps> = ({
 
           <button
             type="button"
+            onClick={() => setShowRules(true)}
+            className="rounded-xl border border-slate-800 bg-slate-950 p-1.5 text-slate-300 hover:border-sky-400/50 hover:text-sky-300"
+            title="Cara Main & Aturan"
+          >
+            <HelpCircle className="h-4 w-4" />
+          </button>
+
+          <button
+            type="button"
             onClick={() => {
               const next = !muted;
               sound.muted = next;
@@ -738,6 +750,8 @@ export const GameRoom: React.FC<GameRoomProps> = ({
           onClose={() => setShowHostModal(false)}
         />
       )}
+
+      {showRules && <HowToPlayModal onClose={() => setShowRules(false)} />}
     </div>
   );
 };

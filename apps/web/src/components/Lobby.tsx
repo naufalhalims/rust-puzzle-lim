@@ -10,8 +10,11 @@ import {
   Upload,
   Check,
   Puzzle,
+  HelpCircle,
+  ArrowLeft,
 } from "lucide-react";
 import type { PresetInfo } from "@mabar-puzzle/core";
+import { HowToPlayModal } from "./HowToPlayModal";
 import {
   apiUrl,
   createRoom,
@@ -96,6 +99,7 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode, onEnteredRoom }) 
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showRules, setShowRules] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -185,8 +189,27 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode, onEnteredRoom }) 
   };
 
   return (
-    <div className="h-[100dvh] w-full overflow-y-auto bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.14),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(56,189,248,0.12),_transparent_55%)] bg-slate-950 px-4 py-6 sm:py-10">
+    <div className="h-[100dvh] w-full overflow-y-auto bg-[#090e1a] bg-[radial-gradient(ellipse_70%_45%_at_20%_0%,rgba(16,185,129,0.16),transparent_65%),radial-gradient(ellipse_65%_45%_at_85%_12%,rgba(56,189,248,0.14),transparent_65%),radial-gradient(ellipse_60%_40%_at_50%_100%,rgba(245,158,11,0.08),transparent_60%)] px-4 py-5 sm:py-8">
       <div className="mx-auto max-w-4xl">
+        {/* Unified MabarSini Top Nav */}
+        <nav className="mb-5 flex items-center justify-between gap-2">
+          <a
+            href="https://mabarsini.com"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/85 px-3 py-1.5 text-xs font-bold text-slate-300 backdrop-blur-md transition hover:border-emerald-400/50 hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 text-emerald-400" />
+            <span>MabarSini</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => setShowRules(true)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/85 px-3 py-1.5 text-xs font-bold text-slate-200 backdrop-blur-md transition hover:border-sky-400/50 hover:text-white"
+          >
+            <HelpCircle className="h-3.5 w-3.5 text-sky-400" />
+            <span>Cara Main &amp; Aturan</span>
+          </button>
+        </nav>
+
         {/* Hero Header */}
         <header className="mb-6 flex flex-col items-center text-center sm:mb-8">
           <div className="mb-2 flex items-center justify-center gap-2.5">
@@ -517,6 +540,8 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode, onEnteredRoom }) 
           </div>
         </div>
       </div>
+
+      {showRules && <HowToPlayModal onClose={() => setShowRules(false)} />}
     </div>
   );
 };
