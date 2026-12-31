@@ -27,12 +27,54 @@ interface LobbyProps {
 }
 
 const GRID_OPTIONS = [
-  { label: "Kilat", cols: 3, rows: 3, pieces: 9 },
-  { label: "Santai", cols: 4, rows: 3, pieces: 12 },
-  { label: "Normal", cols: 6, rows: 4, pieces: 24 },
-  { label: "Seru", cols: 8, rows: 6, pieces: 48 },
-  { label: "Mabar", cols: 10, rows: 8, pieces: 80 },
-  { label: "Epik", cols: 12, rows: 10, pieces: 120 },
+  {
+    label: "Kilat",
+    cols: 3,
+    rows: 3,
+    pieces: 9,
+    badge: null as string | null,
+    tip: "Pemanasan cepat (~1–2 mnt). Cocok untuk tes pertama kali atau anak-anak di HP.",
+  },
+  {
+    label: "Santai",
+    cols: 4,
+    rows: 3,
+    pieces: 12,
+    badge: null as string | null,
+    tip: "Santai di layar HP (~2–3 mnt). Cocok untuk 1–2 pemain dengan kepingan besar.",
+  },
+  {
+    label: "Pas!",
+    cols: 6,
+    rows: 4,
+    pieces: 24,
+    badge: "HP & Berdua",
+    tip: "Rekomendasi terbaik untuk 2–3 pemain atau main santai di HP & laptop (~3–6 mnt). Tepi & karakter cepat dikenali!",
+  },
+  {
+    label: "Seru",
+    cols: 8,
+    rows: 6,
+    pieces: 48,
+    badge: "Mabar Ideal",
+    tip: "Sweet spot untuk mabar 3–5 pemain (~7–12 mnt). Detail orang & hewan pas menantang tanpa bikin pusing!",
+  },
+  {
+    label: "Ramai",
+    cols: 10,
+    rows: 8,
+    pieces: 80,
+    badge: null as string | null,
+    tip: "Cocok untuk mabar 4–8 pemain di laptop atau tablet (~12–20 mnt). Gunakan filter Tepi dulu!",
+  },
+  {
+    label: "Epik",
+    cols: 12,
+    rows: 10,
+    pieces: 120,
+    badge: null as string | null,
+    tip: "Mode maraton untuk 6+ pemain atau layar laptop lebar (~20–35 mnt). Seru untuk bagi tugas per sudut!",
+  },
 ];
 
 export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode, onEnteredRoom }) => {
@@ -43,7 +85,7 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode, onEnteredRoom }) 
   const [roomCode, setRoomCode] = useState<string>(initialRoomCode.toUpperCase());
 
   const [presets, setPresets] = useState<PresetInfo[]>([]);
-  const [selectedPreset, setSelectedPreset] = useState<string>("sunset-archipelago");
+  const [selectedPreset, setSelectedPreset] = useState<string>("picnic-park");
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -293,7 +335,7 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode, onEnteredRoom }) 
                   {/* Built-in Presets */}
                   <div>
                     <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      Atau Pilih Gambar Preset Siap Main
+                      Atau Pilih Ilustrasi Animasi Siap Main
                     </label>
                     <div className="grid grid-cols-1 gap-2.5">
                       {presets.map((p) => {
@@ -350,12 +392,17 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode, onEnteredRoom }) 
                           key={opt.label}
                           type="button"
                           onClick={() => setGridIndex(idx)}
-                          className={`flex flex-col items-center rounded-xl border px-2 py-2 text-center transition ${
+                          className={`relative flex flex-col items-center rounded-xl border px-2 py-2.5 text-center transition ${
                             gridIndex === idx
                               ? "border-emerald-400 bg-emerald-500/15 text-emerald-200"
                               : "border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-200"
                           }`}
                         >
+                          {opt.badge && (
+                            <span className="mb-1 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">
+                              {opt.badge}
+                            </span>
+                          )}
                           <span className="text-sm font-bold">{opt.pieces}</span>
                           <span className="text-[11px] opacity-80">
                             {opt.label} ({opt.cols}×{opt.rows})
@@ -363,6 +410,12 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode, onEnteredRoom }) 
                         </button>
                       ))}
                     </div>
+                    <p className="mt-2.5 rounded-lg border border-slate-800/80 bg-slate-900/70 px-3 py-2 text-xs text-slate-300">
+                      <span className="font-bold text-emerald-300">
+                        Tip {GRID_OPTIONS[gridIndex].pieces} keping:
+                      </span>{" "}
+                      {GRID_OPTIONS[gridIndex].tip}
+                    </p>
                   </div>
 
                   <div className="grid gap-2.5 sm:grid-cols-2">

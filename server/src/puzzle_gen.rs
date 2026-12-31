@@ -9,6 +9,12 @@ use rand::Rng;
 
 use crate::models::{PieceEdges, PieceState, PieceZone, PresetInfo};
 
+const PRESET_PICNIC_PARK: &[u8] = include_bytes!("../assets/presets/picnic-park.jpg");
+const PRESET_CAMPING_ADVENTURE: &[u8] =
+    include_bytes!("../assets/presets/camping-adventure.jpg");
+const PRESET_SEASIDE_BICYCLE: &[u8] =
+    include_bytes!("../assets/presets/seaside-bicycle.jpg");
+
 #[derive(Clone, Debug)]
 pub struct ProcessedImage {
     pub bytes: Bytes,
@@ -22,22 +28,22 @@ pub struct ProcessedImage {
 pub fn list_presets() -> Vec<PresetInfo> {
     vec![
         PresetInfo {
-            id: "sunset-archipelago".to_string(),
-            title: "Senja Kepulauan".to_string(),
-            subtitle: "Gradasi langit senja, gunung berlapis & layar perahu".to_string(),
-            preview_url: "/api/presets/sunset-archipelago/image".to_string(),
+            id: "picnic-park".to_string(),
+            title: "Piknik Ceria & Corgi".to_string(),
+            subtitle: "Animasi taman sakura, 2 teman piknik, Corgi, kucing & bebek".to_string(),
+            preview_url: "/api/presets/picnic-park/image".to_string(),
         },
         PresetInfo {
-            id: "neon-botanical".to_string(),
-            title: "Mozaik Tropis".to_string(),
-            subtitle: "Geometri penuh warna kontras, seru untuk mabar cepat".to_string(),
-            preview_url: "/api/presets/neon-botanical/image".to_string(),
+            id: "camping-adventure".to_string(),
+            title: "Kemah Hutan & Rubah".to_string(),
+            subtitle: "Api unggun, campervan biru, burung hantu, rubah & kelinci".to_string(),
+            preview_url: "/api/presets/camping-adventure/image".to_string(),
         },
         PresetInfo {
-            id: "retro-cosmos".to_string(),
-            title: "Kosmos Retro".to_string(),
-            subtitle: "Planet bercincin, nebula & bintang berkilau".to_string(),
-            preview_url: "/api/presets/retro-cosmos/image".to_string(),
+            id: "seaside-bicycle".to_string(),
+            title: "Sepeda Pantai & Kucing".to_string(),
+            subtitle: "Sepeda tandem, kucing di keranjang, mercusuar & anak anjing".to_string(),
+            preview_url: "/api/presets/seaside-bicycle/image".to_string(),
         },
     ]
 }
@@ -72,6 +78,31 @@ pub fn generate_preset_image(
     preset_id: &str,
     world_max_dim: f64,
 ) -> Result<ProcessedImage, String> {
+    let embedded: Option<&'static [u8]> = match preset_id {
+        "picnic-park" => Some(PRESET_PICNIC_PARK),
+        "camping-adventure" => Some(PRESET_CAMPING_ADVENTURE),
+        "seaside-bicycle" => Some(PRESET_SEASIDE_BICYCLE),
+        _ => None,
+    };
+
+    if let Some(raw) = embedded {
+        let reader = image::ImageReader::new(Cursor::new(raw))
+            .with_guessed_format()
+            .map_err(|e| format!("Gagal membaca preset '{preset_id}': {e}"))?;
+        let (w, h) = reader
+            .into_dimensions()
+            .map_err(|e| format!("Gagal membaca dimensi preset '{preset_id}': {e}"))?;
+        let (board_width, board_height) = compute_board_dimensions(w, h, world_max_dim);
+        return Ok(ProcessedImage {
+            bytes: Bytes::from_static(raw),
+            content_type: "image/jpeg",
+            width: w,
+            height: h,
+            board_width,
+            board_height,
+        });
+    }
+
     let w = 1200u32;
     let h = 900u32;
     let buf = match preset_id {

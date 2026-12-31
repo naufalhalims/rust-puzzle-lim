@@ -122,7 +122,7 @@ pub async fn create_room(
     } else {
         let chosen = preset_id
             .clone()
-            .unwrap_or_else(|| "sunset-archipelago".to_string());
+            .unwrap_or_else(|| "picnic-park".to_string());
         preset_id = Some(chosen.clone());
         state
             .get_or_generate_preset(&chosen)
