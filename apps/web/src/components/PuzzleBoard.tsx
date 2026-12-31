@@ -144,7 +144,7 @@ export const PuzzleBoard = forwardRef<PuzzleBoardHandle, PuzzleBoardProps>(
       midY: number;
     } | null>(null);
     const spaceHeldRef = useRef(false);
-    const hasFittedRef = useRef(false);
+    const userAdjustedCameraRef = useRef(false);
 
     const playerMap = useMemo(() => {
       const m = new Map<string, PlayerPublic>();
@@ -158,24 +158,27 @@ export const PuzzleBoard = forwardRef<PuzzleBoardHandle, PuzzleBoardProps>(
       const el = containerRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const pad = rect.width < 640 ? 20 : 48;
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const isCompact = rect.width < 640;
       const next = fitBoardToViewport(
         roomRef.current.board_width,
         roomRef.current.board_height,
         rect.width,
         rect.height,
-        pad
+        isCompact
+          ? { paddingX: 8, paddingTop: 44, paddingBottom: 52, maxScale: 2.5 }
+          : { paddingX: 18, paddingTop: 18, paddingBottom: 22, maxScale: 2.5 }
       );
+      userAdjustedCameraRef.current = false;
       cameraRef.current = next;
       setCamera(next);
     }, []);
 
     // Auto-fit when board dimensions or image revision changes
     useEffect(() => {
-      hasFittedRef.current = false;
+      userAdjustedCameraRef.current = false;
       const id = requestAnimationFrame(() => {
         fitBoard();
-        hasFittedRef.current = true;
       });
       return () => cancelAnimationFrame(id);
     }, [room.board_width, room.board_height, room.image_rev, fitBoard]);
@@ -265,6 +268,7 @@ export const PuzzleBoard = forwardRef<PuzzleBoardHandle, PuzzleBoardProps>(
           const el = containerRef.current;
           if (!el) return;
           const rect = el.getBoundingClientRect();
+          userAdjustedCameraRef.current = true;
           setCamera((c) => {
             const n = zoomAtPoint(c, c.scale * 1.2, rect.width / 2, rect.height / 2);
             cameraRef.current = n;
@@ -274,6 +278,7 @@ export const PuzzleBoard = forwardRef<PuzzleBoardHandle, PuzzleBoardProps>(
           const el = containerRef.current;
           if (!el) return;
           const rect = el.getBoundingClientRect();
+          userAdjustedCameraRef.current = true;
           setCamera((c) => {
             const n = zoomAtPoint(c, c.scale / 1.2, rect.width / 2, rect.height / 2);
             cameraRef.current = n;
@@ -306,6 +311,7 @@ export const PuzzleBoard = forwardRef<PuzzleBoardHandle, PuzzleBoardProps>(
         const sx = e.clientX - rect.left;
         const sy = e.clientY - rect.top;
         const factor = Math.exp(-e.deltaY * 0.0016);
+        userAdjustedCameraRef.current = true;
         setCamera((prev) => {
           const next = zoomAtPoint(prev, prev.scale * factor, sx, sy);
           cameraRef.current = next;
@@ -316,7 +322,7 @@ export const PuzzleBoard = forwardRef<PuzzleBoardHandle, PuzzleBoardProps>(
       return () => el.removeEventListener("wheel", onWheel);
     }, []);
 
-    // ResizeObserver to keep canvas crisp on desktop resize & mobile rotation
+    // ResizeObserver: keep canvas crisp and auto re-fit until the user manually zooms/pans
     useEffect(() => {
       const el = containerRef.current;
       const canvas = canvasRef.current;
@@ -328,9 +334,8 @@ export const PuzzleBoard = forwardRef<PuzzleBoardHandle, PuzzleBoardProps>(
         canvas.height = Math.max(1, Math.floor(rect.height * dpr));
         canvas.style.width = `${rect.width}px`;
         canvas.style.height = `${rect.height}px`;
-        if (!hasFittedRef.current && rect.width > 0 && rect.height > 0) {
+        if (!userAdjustedCameraRef.current && rect.width > 0 && rect.height > 0) {
           fitBoard();
-          hasFittedRef.current = true;
         }
       };
       resize();
@@ -451,8 +456,8 @@ export const PuzzleBoard = forwardRef<PuzzleBoardHandle, PuzzleBoardProps>(
             // Board outer border
             ctx.strokeStyle =
               currentRoom.phase === "completed"
-                ? "rgba(251, 191, 36, 0.85)"
-                : "rgba(56, 189, 248, 0.35)";
+                ? "rgba(251, 191, 36, 0.9)"
+                : "rgba(56, 189, 248, 0.55)";
             ctx.lineWidth = 2.5 / cam.scale;
             ctx.strokeRect(0, 0, bw, bh);
 
@@ -832,6 +837,7 @@ export const PuzzleBoard = forwardRef<PuzzleBoardHandle, PuzzleBoardProps>(
         const panDx = newMidX - pinchRef.current.midX;
         const panDy = newMidY - pinchRef.current.midY;
 
+        userAdjustedCameraRef.current = true;
         setCamera((prev) => {
           const panned = panCamera(prev, panDx, panDy);
           const zoomed = zoomAtPoint(
@@ -854,6 +860,9 @@ export const PuzzleBoard = forwardRef<PuzzleBoardHandle, PuzzleBoardProps>(
         const dy = sy - panRef.current.lastY;
         panRef.current.lastX = sx;
         panRef.current.lastY = sy;
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+          userAdjustedCameraRef.current = true;
+        }
         setCamera((prev) => {
           const next = panCamera(prev, dx, dy);
           cameraRef.current = next;
@@ -939,6 +948,7 @@ export const PuzzleBoard = forwardRef<PuzzleBoardHandle, PuzzleBoardProps>(
       const el = containerRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
+      userAdjustedCameraRef.current = true;
       setCamera((prev) => {
         const next = zoomAtPoint(
           prev,

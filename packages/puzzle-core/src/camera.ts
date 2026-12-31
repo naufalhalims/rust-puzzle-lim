@@ -59,23 +59,41 @@ export function panCamera(cam: CameraState, dx: number, dy: number): CameraState
   };
 }
 
+export interface FitViewportOptions {
+  padding?: number;
+  paddingX?: number;
+  paddingTop?: number;
+  paddingBottom?: number;
+  maxScale?: number;
+}
+
 /**
- * Fits the puzzle board cleanly inside the viewport with breathing room around edges.
+ * Fits the puzzle board cleanly inside the viewport, maximizing usable board area.
  */
 export function fitBoardToViewport(
   boardW: number,
   boardH: number,
   viewW: number,
   viewH: number,
-  padding = 40
+  paddingOrOpts: number | FitViewportOptions = 16
 ): CameraState {
   if (viewW <= 0 || viewH <= 0 || boardW <= 0 || boardH <= 0) {
     return { x: 0, y: 0, scale: 1 };
   }
-  const availW = Math.max(80, viewW - padding * 2);
-  const availH = Math.max(80, viewH - padding * 2);
-  const scale = clampScale(Math.min(availW / boardW, availH / boardH, 1.35));
-  const x = (viewW - boardW * scale) / 2;
-  const y = (viewH - boardH * scale) / 2;
+
+  const opts: FitViewportOptions =
+    typeof paddingOrOpts === "number" ? { padding: paddingOrOpts } : paddingOrOpts;
+
+  const basePad = opts.padding ?? 16;
+  const padX = opts.paddingX ?? basePad;
+  const padTop = opts.paddingTop ?? basePad;
+  const padBottom = opts.paddingBottom ?? basePad;
+  const maxScale = opts.maxScale ?? 2.5;
+
+  const availW = Math.max(80, viewW - padX * 2);
+  const availH = Math.max(80, viewH - padTop - padBottom);
+  const scale = clampScale(Math.min(availW / boardW, availH / boardH, maxScale));
+  const x = padX + (availW - boardW * scale) / 2;
+  const y = padTop + (availH - boardH * scale) / 2;
   return { x, y, scale };
 }

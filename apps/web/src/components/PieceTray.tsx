@@ -1,5 +1,12 @@
 import React, { useMemo, useState } from "react";
-import { Shuffle, ChevronDown, ChevronUp, Lock } from "lucide-react";
+import {
+  Shuffle,
+  ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
+  Lock,
+} from "lucide-react";
 import type { PieceState, PlayerPublic } from "@mabar-puzzle/core";
 import type { SpriteCacheBundle } from "../lib/spriteCache";
 
@@ -26,7 +33,7 @@ export const PieceTray: React.FC<PieceTrayProps> = ({
   trayDropHighlight,
 }) => {
   const [localShuffleSeed, setLocalShuffleSeed] = useState<number>(0);
-  const [mobileCollapsed, setMobileCollapsed] = useState<boolean>(false);
+  const [collapsed, setCollapsed] = useState<boolean>(false);
 
   const playerMap = useMemo(() => {
     const m = new Map<string, PlayerPublic>();
@@ -51,49 +58,80 @@ export const PieceTray: React.FC<PieceTrayProps> = ({
   return (
     <aside
       data-tray-zone="true"
-      className={`flex shrink-0 flex-col border-slate-800/90 bg-slate-900/95 backdrop-blur-md transition-colors lg:h-full lg:w-[296px] lg:border-r lg:border-t-0 border-t ${
+      className={`flex shrink-0 flex-col border-t border-slate-800/90 bg-slate-900/95 backdrop-blur-md transition-all duration-200 lg:h-full lg:border-t-0 lg:border-r ${
+        collapsed ? "lg:w-12" : "lg:w-[232px]"
+      } ${
         trayDropHighlight
           ? "ring-2 ring-inset ring-sky-400 bg-sky-950/30"
           : ""
       }`}
     >
       {/* Tray Header */}
-      <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 px-3 py-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-xs font-bold text-slate-200">Kepingan</span>
-          <span className="rounded-md bg-slate-800 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-300">
+      <div
+        className={`flex items-center justify-between gap-2 border-b border-slate-800/80 px-2.5 py-1.5 ${
+          collapsed ? "lg:flex-col lg:border-b-0 lg:py-3 lg:px-1" : ""
+        }`}
+      >
+        <div
+          className={`flex items-center gap-1.5 min-w-0 ${
+            collapsed ? "lg:flex-col" : ""
+          }`}
+        >
+          {!collapsed && (
+            <span className="text-xs font-bold text-slate-200">Kepingan</span>
+          )}
+          <span
+            title={`${totalTray} kepingan tersisa`}
+            className="rounded-md bg-slate-800 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-300"
+          >
             {totalTray}
           </span>
         </div>
 
         <div className="flex items-center gap-1">
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={() => setLocalShuffleSeed((s) => s + 1)}
+              title="Acak urutan kepingan"
+              className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 transition hover:bg-slate-800 hover:text-white"
+            >
+              <Shuffle className="h-3.5 w-3.5" />
+              <span>Acak</span>
+            </button>
+          )}
+          {/* Mobile collapse toggle */}
           <button
             type="button"
-            onClick={() => setLocalShuffleSeed((s) => s + 1)}
-            title="Acak urutan kepingan"
-            className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 transition hover:bg-slate-800 hover:text-white"
+            onClick={() => setCollapsed((v) => !v)}
+            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+            title={collapsed ? "Buka daftar kepingan" : "Perkecil daftar kepingan"}
           >
-            <Shuffle className="h-3.5 w-3.5" />
-            <span>Acak</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileCollapsed((v) => !v)}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
-            title={mobileCollapsed ? "Buka daftar kepingan" : "Perkecil daftar kepingan"}
-          >
-            {mobileCollapsed ? (
+            {collapsed ? (
               <ChevronUp className="h-4 w-4" />
             ) : (
               <ChevronDown className="h-4 w-4" />
+            )}
+          </button>
+          {/* Desktop collapse toggle */}
+          <button
+            type="button"
+            onClick={() => setCollapsed((v) => !v)}
+            className="hidden rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white lg:inline-flex"
+            title={collapsed ? "Buka panel kepingan" : "Lipat panel kepingan agar papan lebih luas"}
+          >
+            {collapsed ? (
+              <ChevronRight className="h-4 w-4" />
+            ) : (
+              <ChevronLeft className="h-4 w-4" />
             )}
           </button>
         </div>
       </div>
 
       {/* Piece List: Horizontal strip on Mobile, 2-col grid on Desktop */}
-      {!mobileCollapsed && (
-        <div className="tray-scroll flex gap-2.5 overflow-x-auto px-3 py-2.5 lg:grid lg:flex-1 lg:grid-cols-2 lg:content-start lg:gap-2.5 lg:overflow-x-hidden lg:overflow-y-auto lg:p-3">
+      {!collapsed && (
+        <div className="tray-scroll flex gap-2 overflow-x-auto px-2.5 py-2 lg:grid lg:flex-1 lg:grid-cols-2 lg:content-start lg:gap-2 lg:overflow-x-hidden lg:overflow-y-auto lg:p-2.5">
           {trayPieces.length === 0 ? (
             <div className="flex w-full items-center justify-center py-4 text-center text-xs text-slate-500 lg:col-span-2 lg:py-10">
               Semua kepingan sudah di papan! 🎉
@@ -128,7 +166,7 @@ export const PieceTray: React.FC<PieceTrayProps> = ({
                         }
                       : undefined
                   }
-                  className={`group relative flex h-[86px] w-[86px] shrink-0 flex-col items-center justify-center rounded-xl border bg-slate-950/80 p-1.5 transition select-none lg:h-[112px] lg:w-full ${
+                  className={`group relative flex h-[76px] w-[76px] shrink-0 flex-col items-center justify-center rounded-xl border bg-slate-950/80 p-1.5 transition select-none lg:h-[96px] lg:w-full ${
                     lockedByOther
                       ? "cursor-not-allowed opacity-55"
                       : lockedByMe
