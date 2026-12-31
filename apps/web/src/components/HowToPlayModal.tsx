@@ -9,29 +9,26 @@ import {
   Sparkles,
 } from "lucide-react";
 
+import { NativeModalDialog } from "./NativeModalDialog";
+
 interface HowToPlayModalProps {
   onClose: () => void;
 }
 
 export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({ onClose }) => {
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="animate-pop-in relative w-full max-w-lg overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-900/95 shadow-2xl shadow-black/70">
+    <NativeModalDialog ariaLabelledBy="how-to-play-title" onClose={onClose}>
+      <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-900/95 shadow-2xl shadow-black/70">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/35">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/35" aria-hidden="true">
               <Puzzle className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-base font-extrabold text-white">
+              <h1 id="how-to-play-title" className="text-base font-extrabold text-white">
                 Cara Main &amp; Aturan Mabar Puzzle
-              </h2>
+              </h1>
               <p className="text-[11px] text-slate-400">
                 Susun gambar bareng satu meja tanpa rebutan
               </p>
@@ -40,10 +37,10 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({ onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
             aria-label="Tutup panduan"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -145,6 +142,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({ onClose }) => {
         <div className="border-t border-slate-800 bg-slate-950/70 px-5 py-3">
           <button
             type="button"
+            autoFocus
             onClick={onClose}
             className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 py-2.5 text-sm font-bold text-slate-950 hover:brightness-110"
           >
@@ -152,6 +150,6 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({ onClose }) => {
           </button>
         </div>
       </div>
-    </div>
+    </NativeModalDialog>
   );
 };

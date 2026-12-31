@@ -58,7 +58,7 @@ export const PieceTray: React.FC<PieceTrayProps> = ({
   return (
     <aside
       data-tray-zone="true"
-      className={`flex shrink-0 flex-col border-t border-slate-800/90 bg-slate-900/95 backdrop-blur-md transition-all duration-200 lg:h-full lg:border-t-0 lg:border-r ${
+      className={`safe-bottom flex shrink-0 flex-col border-t border-slate-800/90 bg-slate-900/95 backdrop-blur-md transition-all duration-200 lg:h-full lg:border-t-0 lg:border-r ${
         collapsed ? "lg:w-12" : "lg:w-[232px]"
       } ${
         trayDropHighlight

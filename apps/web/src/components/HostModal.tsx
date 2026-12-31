@@ -7,6 +7,7 @@ import {
   hostUploadNewPuzzle,
   sendHostAction,
 } from "../lib/api";
+import { NativeModalDialog } from "./NativeModalDialog";
 
 interface HostModalProps {
   room: RoomSnapshot;
@@ -71,16 +72,17 @@ export const HostModal: React.FC<HostModalProps> = ({ room, token, onClose }) =>
   const otherPlayers = room.players.filter((p) => p.id !== room.host_id);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
-      <div className="animate-pop-in w-full max-w-md overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl">
+    <NativeModalDialog ariaLabelledBy="host-modal-title" onClose={onClose}>
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
-          <h3 className="text-base font-bold text-white">Pengaturan Host</h3>
+          <h1 id="host-modal-title" className="text-base font-bold text-white">Pengaturan Host</h1>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+            aria-label="Tutup pengaturan host"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -226,6 +228,6 @@ export const HostModal: React.FC<HostModalProps> = ({ room, token, onClose }) =>
           )}
         </div>
       </div>
-    </div>
+    </NativeModalDialog>
   );
 };

@@ -2,6 +2,7 @@ import React from "react";
 import { Trophy, Clock, Flame, Target, RotateCcw, X, Sparkles } from "lucide-react";
 import type { RoomSnapshot } from "@mabar-puzzle/core";
 import { apiUrl } from "../lib/api";
+import { NativeModalDialog } from "./NativeModalDialog";
 
 interface PodiumModalProps {
   room: RoomSnapshot;
@@ -29,24 +30,25 @@ export const PodiumModal: React.FC<PodiumModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
-      <div className="animate-pop-in relative w-full max-w-lg overflow-hidden rounded-2xl border border-amber-400/30 bg-slate-900 shadow-2xl shadow-black/70">
+    <NativeModalDialog ariaLabelledBy="podium-modal-title" onClose={onClose}>
+      <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-amber-400/30 bg-slate-900 shadow-2xl shadow-black/70">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-3.5 right-3.5 rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+          aria-label="Tutup podium"
+          className="absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
 
         {/* Celebration Header */}
         <div className="bg-gradient-to-b from-amber-500/20 to-transparent px-6 pt-6 pb-4 text-center">
-          <div className="mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-300 ring-1 ring-amber-400/40">
+          <div className="mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-300 ring-1 ring-amber-400/40" aria-hidden="true">
             <Trophy className="h-6 w-6" />
           </div>
-          <h2 className="text-xl font-extrabold text-white sm:text-2xl">
+          <h1 id="podium-modal-title" className="text-xl font-extrabold text-white sm:text-2xl">
             Puzzle Selesai! 🎉
-          </h2>
+          </h1>
           <p className="mt-1 flex items-center justify-center gap-3 text-xs text-slate-300">
             <span className="inline-flex items-center gap-1">
               <Clock className="h-3.5 w-3.5 text-sky-400" />
@@ -152,6 +154,6 @@ export const PodiumModal: React.FC<PodiumModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </NativeModalDialog>
   );
 };

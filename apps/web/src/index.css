@@ -1,6 +1,18 @@
 @import "tailwindcss";
 
 @layer base {
+  :root {
+    color-scheme: dark;
+    accent-color: #10b981;
+    --target-size: 32px;
+  }
+
+  @media (pointer: coarse) {
+    :root {
+      --target-size: 44px;
+    }
+  }
+
   html,
   body,
   #root {
@@ -11,8 +23,103 @@
     overflow: hidden;
     overscroll-behavior: none;
     background-color: #090e1a;
-    color: #f1f5f9;
+    color: #f8fafc;
+    overflow-wrap: break-word;
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 2px;
+  }
+}
+
+/* Native top-layer modal <dialog> scroll containment & @starting-style animation */
+dialog.mabar-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  max-width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: visible;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.mabar-dialog {
+    transform: scale(0.95) translateY(6px);
+  }
+}
+
+dialog.mabar-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.mabar-dialog[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.mabar-dialog[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.mabar-dialog[open] {
+    transform: scale(1) translateY(0);
+  }
+  @starting-style {
+    dialog.mabar-dialog[open] {
+      transform: scale(0.95) translateY(6px);
+    }
+  }
+}
+
+dialog.mabar-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(2, 6, 23, 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.mabar-dialog[open]::backdrop {
+  background-color: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(5px);
+}
+
+@starting-style {
+  dialog.mabar-dialog[open]::backdrop {
+    background-color: rgba(2, 6, 23, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.mabar-dialog,
+  dialog.mabar-dialog::backdrop {
+    transition-duration: 0.1s;
   }
 }
 
@@ -26,6 +133,7 @@
 .tray-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+  scroll-snap-type: x proximity;
 }
 
 .tray-scroll::-webkit-scrollbar {
@@ -36,6 +144,10 @@
 .tray-scroll::-webkit-scrollbar-thumb {
   background: rgba(148, 163, 184, 0.35);
   border-radius: 9999px;
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 @keyframes floatUpFade {
@@ -64,7 +176,7 @@
 @keyframes popIn {
   0% {
     opacity: 0;
-    transform: scale(0.92) translateY(8px);
+    transform: scale(0.94) translateY(6px);
   }
   100% {
     opacity: 1;
@@ -72,6 +184,8 @@
   }
 }
 
-.animate-pop-in {
-  animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+@media (prefers-reduced-motion: no-preference) {
+  .animate-pop-in {
+    animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
 }
