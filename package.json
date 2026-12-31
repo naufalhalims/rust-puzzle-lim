@@ -1,0 +1,13 @@
+{
+  "name": "mabar-puzzle",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace @mabar-puzzle/web run dev",
+    "build:web": "npm --workspace @mabar-puzzle/web run build",
+    "typecheck": "npm --workspace @mabar-puzzle/core run typecheck && npm --workspace @mabar-puzzle/web run typecheck"
+  }
+}

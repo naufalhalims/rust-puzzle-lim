@@ -1,0 +1,10 @@
+{
+  "name": "Mabar Puzzle — Jigsaw Realtime",
+  "short_name": "Mabar Puzzle",
+  "description": "Main jigsaw puzzle bareng teman secara realtime via SSE di laptop & HP",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "orientation": "any"
+}

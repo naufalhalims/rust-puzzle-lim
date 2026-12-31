@@ -1,0 +1,20 @@
+# Rust
+/server/target/
+**/target/
+Cargo.lock
+
+# Node / Web
+node_modules/
+bun.lock
+apps/web/dist/
+packages/puzzle-core/dist/
+*.tsbuildinfo
+
+# Runtime storage & logs
+server/storage/
+storage/
+*.log
+.env
+.env.local
+.DS_Store
+Thumbs.db
